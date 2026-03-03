@@ -309,8 +309,10 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
     }
 
     private void showTextOverlay(Text text) {
-        if (rectOverlayView == null) {
-            rectOverlayView = new RectOverlayView(this);
+        if (rectOverlayView == null || rectOverlayView.getParent() == null) {
+            if (rectOverlayView == null) {
+                rectOverlayView = new RectOverlayView(this);
+            }
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.MATCH_PARENT,
@@ -319,25 +321,16 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
                     PixelFormat.TRANSLUCENT
             );
             windowManager.addView(rectOverlayView, params);
-        } else {
-             if (rectOverlayView.getParent() == null) {
-                 WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT
-                );
-                windowManager.addView(rectOverlayView, params);
-             }
         }
         rectOverlayView.setTextBlocks(text);
         rectOverlayView.setVisibility(View.VISIBLE);
     }
 
     private void showTtsPopup(String text) {
-        if (ttsPopupView == null) {
-            ttsPopupView = LayoutInflater.from(this).inflate(R.layout.tts_popup, null);
+        if (ttsPopupView == null || ttsPopupView.getParent() == null) {
+            if (ttsPopupView == null) {
+                ttsPopupView = LayoutInflater.from(this).inflate(R.layout.tts_popup, null);
+            }
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
@@ -347,20 +340,8 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
             );
             params.gravity = Gravity.CENTER;
             windowManager.addView(ttsPopupView, params);
-        } else {
-             if (ttsPopupView.getParent() == null) {
-                 WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.WRAP_CONTENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT,
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                    PixelFormat.TRANSLUCENT
-                );
-                params.gravity = Gravity.CENTER;
-                windowManager.addView(ttsPopupView, params);
-             }
-             ttsPopupView.setVisibility(View.VISIBLE);
         }
+        ttsPopupView.setVisibility(View.VISIBLE);
 
         TextView selectedTextView = ttsPopupView.findViewById(R.id.selected_text);
         selectedTextView.setText(text);
