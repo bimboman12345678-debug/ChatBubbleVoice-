@@ -272,7 +272,7 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
                     new Handler(Looper.getMainLooper()).post(() -> processImage(bitmap));
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Log.e(TAG, "Error acquiring image", e);
             } finally {
                 if (image != null) image.close();
             }
