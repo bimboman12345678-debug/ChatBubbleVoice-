@@ -200,12 +200,10 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
     private void showFloatingBubble() {
         floatingBubbleView = LayoutInflater.from(this).inflate(R.layout.floating_bubble, null);
 
-        WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+        WindowManager.LayoutParams params = getOverlayLayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         );
 
         params.gravity = Gravity.TOP | Gravity.START;
@@ -311,22 +309,18 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
     private void showTextOverlay(Text text) {
         if (rectOverlayView == null) {
             rectOverlayView = new RectOverlayView(this);
-            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+            WindowManager.LayoutParams params = getOverlayLayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.MATCH_PARENT,
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
             );
             windowManager.addView(rectOverlayView, params);
         } else {
              if (rectOverlayView.getParent() == null) {
-                 WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                 WindowManager.LayoutParams params = getOverlayLayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.MATCH_PARENT,
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 );
                 windowManager.addView(rectOverlayView, params);
              }
@@ -338,23 +332,19 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
     private void showTtsPopup(String text) {
         if (ttsPopupView == null) {
             ttsPopupView = LayoutInflater.from(this).inflate(R.layout.tts_popup, null);
-            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+            WindowManager.LayoutParams params = getOverlayLayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                    PixelFormat.TRANSLUCENT
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             );
             params.gravity = Gravity.CENTER;
             windowManager.addView(ttsPopupView, params);
         } else {
              if (ttsPopupView.getParent() == null) {
-                 WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                 WindowManager.LayoutParams params = getOverlayLayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                    PixelFormat.TRANSLUCENT
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                 );
                 params.gravity = Gravity.CENTER;
                 windowManager.addView(ttsPopupView, params);
@@ -394,6 +384,16 @@ public class ScreenReaderService extends Service implements TextToSpeech.OnInitL
                 rectOverlayView.setVisibility(View.GONE);
             }
         });
+    }
+
+    private WindowManager.LayoutParams getOverlayLayoutParams(int width, int height, int flags) {
+        return new WindowManager.LayoutParams(
+                width,
+                height,
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
+                flags,
+                PixelFormat.TRANSLUCENT
+        );
     }
 
     private class RectOverlayView extends View {
